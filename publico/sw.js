@@ -1,6 +1,6 @@
 /* Casa de Nazaré: abre mesmo sem internet. Página sempre tenta a versão nova primeiro. */
-const CACHE = 'casa-v4';
-const ARQUIVOS = ['/', '/index.html', '/manifest.webmanifest', '/icones/icone-192.png', '/icones/icone-512.png'];
+const CACHE = 'casa-v5';
+const ARQUIVOS = ['/', '/index.html', '/mapa3d.js', '/vendor/three.module.min.js', '/manifest.webmanifest', '/icones/icone-192.png', '/icones/icone-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
