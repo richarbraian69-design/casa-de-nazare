@@ -139,6 +139,8 @@ nav button.on svg{color:var(--teal)}
 .mp-svg .mp-tipo{font-family:Elite,'Courier New',monospace;fill:#3B2A20}
 .mp-svg .mp-mao{font-family:Caveat,cursive;font-weight:700;text-anchor:middle}
 .mp-svg .mp-not{cursor:pointer}
+.mp-svg .mp-hit{fill:transparent;cursor:pointer;transition:fill .15s}
+.mp-svg .mp-hit:hover{fill:rgba(181,54,43,.07)}
 .mp-svg .mp-not.sel path{stroke-width:3.2}
 .mp-mov .fx,.mp-mov .fxl{filter:none}
 .mp-seg{display:inline-flex;border:1.4px solid #3B2A20;border-radius:6px;overflow:hidden;background:#F4EBD7}
@@ -740,7 +742,7 @@ function htmlMapa(){
     ? lista.filter(x=>x.s.proj.length).sort((a,b)=>b.s.seg.length-a.s.seg.length||b.s.proj.length-a.s.proj.length)
     : lista.filter(x=>x.s.pend.length+x.s.projHoje.length+x.s.breve.length).sort((a,b)=>(b.s.pend.length+b.s.projHoje.length)-(a.s.pend.length+a.s.projHoje.length)||b.s.breve.length-a.s.breve.length);
   return `<div class="card mapa-card">
-    <div class="row" style="margin-bottom:10px"><div class="grow"><h2 style="font-size:18px;font-weight:900">Mapa da casa</h2><div class="small">Toque na planta para entrar e andar pela casa</div></div>
+    <div class="row" style="margin-bottom:10px"><div class="grow"><h2 style="font-size:18px;font-weight:900">Mapa da casa</h2><div class="small">Toque num cômodo para ver as tarefas dele</div></div>
       <div class="mp-seg mini"><button class="${MAPA_MODO==='tarefas'?'on':''}" onclick="MAPA_MODO='tarefas';render()">Tarefas</button><button class="${MAPA_MODO==='projetos'?'on':''}" onclick="MAPA_MODO='projetos';render()">Projetos</button></div></div>
     <div class="mp-card" id="mpcard"></div>
     <div class="legenda">${MAPA_MODO==='projetos'

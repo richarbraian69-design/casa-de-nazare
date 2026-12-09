@@ -1,10 +1,11 @@
 /* Casa de Nazaré · mapa da casa em planta antiga (nanquim e aquarela)
    Planta aproximada montada a partir das fotos. 1 unidade = 1 metro.
+   Tocar num cômodo mostra as tarefas dele.
    No plano: x = esquerda→direita da fachada, y = fundos→rua.
    No computador a folha fica deitada (rua à direita); no celular, em pé (rua embaixo). */
 (function(){
 'use strict';
-const S=40, LW=15, LD=28, RES=.25, RAIO=.2, ESP=.16;
+const S=40, LW=15, LD=28, ESP=.16;
 const TINTA='#3B2A20', VERMELHO='#B5362B', GRAFITE='#5E5850';
 
 /* ---------- mobília (o que aparece nas fotos) ---------- */
@@ -45,49 +46,6 @@ function paredes(){
   for(const s of L){const l=out[out.length-1];if(l&&l.o===s.o&&l.fix===s.fix&&Math.abs(l.b-s.a)<1e-6&&l.ext===s.ext)l.b=s.b;else out.push({...s})}
   return out;
 }
-function solidos(){
-  const out=[];MOVEIS.forEach(([t,x,y,w,d])=>{if(t==='tapete')return;
-    if(t==='vaso')out.push({x:x-.22,y,w:.44,d:.62});else if(t==='cadeira')out.push({x:x-.2,y:y-.2,w:.4,d:.4});
-    else if(t==='fogao')out.push({x,y,w:.7,d:.6});else out.push({x,y,w,d})});
-  ARVORES.forEach(([x,y])=>out.push({x:x-.15,y:y-.15,w:.3,d:.3}));
-  out.push({x:0,y:27.1,w:LW,d:.4});return out;
-}
-
-/* ---------- grade de caminhada (A*) ---------- */
-let GRADE=null;
-function criarGrade(){
-  const cols=Math.round(LW/RES),rows=Math.round(LD/RES),g=new Uint8Array(cols*rows),ws=paredes(),sol=solidos();
-  const dentro=(x,y)=>PLANTA.some(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.d);
-  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=(i+.5)*RES,y=(j+.5)*RES;let ok=dentro(x,y);
-    if(ok)for(const s of ws){const lim=ESP/2+RAIO;if(s.o==='x'){if(Math.abs(y-s.fix)<lim&&x>s.a-RAIO*.5&&x<s.b+RAIO*.5){ok=false;break}}
-      else if(Math.abs(x-s.fix)<lim&&y>s.a-RAIO*.5&&y<s.b+RAIO*.5){ok=false;break}}
-    if(ok)for(const b of sol){const p=RAIO*.6;if(x>b.x-p&&x<b.x+b.w+p&&y>b.y-p&&y<b.y+b.d+p){ok=false;break}}
-    g[j*cols+i]=ok?1:0}
-  const cel=(x,y)=>[Math.floor(x/RES),Math.floor(y/RES)];
-  const livre=(x,y)=>{const [i,j]=cel(x,y);return i>=0&&j>=0&&i<cols&&j<rows&&g[j*cols+i]===1};
-  const perto=(x,y)=>{const [i0,j0]=cel(x,y);let best=null,bd=1e9;for(let r=0;r<24&&!best;r++)for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){
-      if(i<0||j<0||i>=cols||j>=rows||!g[j*cols+i])continue;const d=(i-i0)**2+(j-j0)**2;if(d<bd){bd=d;best=[i,j]}}
-    return best?[(best[0]+.5)*RES,(best[1]+.5)*RES]:null};
-  const visivel=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.ceil(Math.hypot(dx,dy)/(RES*.4));for(let k=1;k<n;k++)if(!livre(a[0]+dx*k/n,a[1]+dy*k/n))return false;return true};
-  function caminho(de,para){
-    if(!livre(...de)){const p=perto(...de);if(!p)return null;de=p}
-    const alvo=perto(...para);if(!alvo)return null;const [si,sj]=cel(...de),[ti,tj]=cel(...alvo);
-    const N=cols*rows,G=new Float32Array(N).fill(Infinity),veio=new Int32Array(N).fill(-1),fech=new Uint8Array(N),s=sj*cols+si,t=tj*cols+ti;
-    const heap=[];const push=(k,f)=>{heap.push([f,k]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
-    const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
-    const h=k=>Math.hypot(k%cols-ti,((k/cols)|0)-tj);G[s]=0;push(s,h(s));
-    while(heap.length){const [,k]=pop();if(fech[k])continue;fech[k]=1;if(k===t)break;const i=k%cols,j=(k/cols)|0;
-      for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=cols||nj>=rows)continue;
-        const n=nj*cols+ni;if(!g[n]||fech[n])continue;if(di&&dj&&(!g[j*cols+ni]||!g[nj*cols+i]))continue;
-        const ng=G[k]+(di&&dj?1.4142:1);if(ng<G[n]){G[n]=ng;veio[n]=k;push(n,ng+h(n))}}}
-    if(veio[t]<0&&t!==s)return null;
-    const pts=[];for(let k=t;k!==-1&&k!==s;k=veio[k])pts.push([(k%cols+.5)*RES,(((k/cols)|0)+.5)*RES]);pts.reverse();
-    const out=[];let a=de;for(let q=0;q<pts.length;q++)if(q===pts.length-1||!visivel(a,pts[q+1])){out.push(pts[q]);a=pts[q]}
-    return out;
-  }
-  GRADE={livre,perto,caminho};
-}
-
 /* ---------- folha (desenho estático) ---------- */
 function layout(orient){
   if(orient==='p'){const ox=110,oy=110;return{orient,sw:1400,sh:900,ox,oy,to:(x,y)=>[ox+y*S,oy+(LW-x)*S],from:(sx,sy)=>[LW-(sy-oy)/S,(sx-ox)/S],titulo:[1046,728],rosa:[1300,160]}}
@@ -182,32 +140,20 @@ function construir(L,pf){
   h+=`<g transform="translate(${L.titulo[0]},${L.titulo[1]})"><rect width="290" height="112" fill="#F2E8D2" stroke="${TINTA}" stroke-width="1.4"/><line x1="0" y1="44" x2="290" y2="44" stroke="${TINTA}"/><line x1="0" y1="78" x2="290" y2="78" stroke="${TINTA}" stroke-width=".7"/><line x1="160" y1="78" x2="160" y2="112" stroke="${TINTA}" stroke-width=".7"/>
     <text class="mp-tipo" x="14" y="30" font-size="20">CASA DE NAZARÉ</text><text class="mp-tipo" x="14" y="66" font-size="13">Planta baixa · térreo · Xangri-lá/RS</text><text class="mp-tipo" x="14" y="100" font-size="12">ESC. 1:100</text><text class="mp-tipo mp-data" x="174" y="100" font-size="12"></text></g>`;
   // camadas que mudam
-  h+=`<g class="mp-pegadas"></g><g class="mp-sel"></g><g class="mp-nots"></g><g class="mp-boneco"></g>`;
+  PLANTA.forEach(r=>{const q=rs(r.x,r.y,r.w,r.d);h+=`<rect class="mp-hit" data-c="${esc(r.id)}" x="${R(q.x)}" y="${R(q.y)}" width="${R(q.w)}" height="${R(q.h)}"/>`});
+  h+=`<g class="mp-sel"></g><g class="mp-nots"></g>`;
   h+=`<rect width="${sw}" height="${sh}" fill="${u('vinh')}" pointer-events="none"/>`;
   return `<svg class="mp-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sw} ${sh}" preserveAspectRatio="xMidYMid meet">${h}</svg>`;
 }
 
-/* ---------- figura de escala (o personagem) ---------- */
-function figura(fase,andando,olha){
-  const sw=andando?Math.sin(fase):0,bob=andando?-Math.abs(Math.sin(fase))*1.4:0,a=sw*4;
-  return `<ellipse cx="0" cy="0" rx="11" ry="3.4" fill="${TINTA}" opacity=".22"/>
-  <g transform="translate(0,${bob.toFixed(2)}) scale(${olha},1)">
-    <path d="M-1.5 -14L${(-3+a).toFixed(1)} -.5M1.5 -14L${(3-a).toFixed(1)} -.5" stroke="${TINTA}" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M-5 -28L-6.8 -12H6.8L5 -28Z" fill="${TINTA}"/>
-    <path d="M1 -26L${(3+sw*3).toFixed(1)} -15" stroke="#5A4030" stroke-width="2.3" stroke-linecap="round"/>
-    <circle cx="0" cy="-33" r="4.8" fill="#E7D3B5" stroke="${TINTA}" stroke-width="1"/>
-    <path d="M-7.5 -36.3H7.5" stroke="${TINTA}" stroke-width="2" stroke-linecap="round"/><path d="M-4.4 -36.5Q-4 -43 0 -43T4.4 -36.5Z" fill="${TINTA}"/>
-  </g>`;
-}
-
 /* ---------- estado ---------- */
-const E={pos:[9.7,23.9],rota:[],destino:null,olha:1,fase:0,andando:false,pegadas:[],sel:null,atual:'Sala',seguir:false,teclas:{},cheio:false,rodando:false,ultimo:0};
+const E={sel:null,cheio:false};
 let CARD=null, FULL=null; // instâncias {el, svg, L, vb, base}
 
 function instancia(container,orient,pf){
   const L=layout(orient);container.innerHTML=construir(L,pf);
   const svg=container.querySelector('svg');const inst={el:container,svg,L,z:1,cx:L.sw/2,cy:L.sh/2,pf};
-  inst.g={peg:svg.querySelector('.mp-pegadas'),sel:svg.querySelector('.mp-sel'),not:svg.querySelector('.mp-nots'),bon:svg.querySelector('.mp-boneco'),data:svg.querySelector('.mp-data')};
+  inst.g={sel:svg.querySelector('.mp-sel'),not:svg.querySelector('.mp-nots'),data:svg.querySelector('.mp-data')};
   const d=new Date();inst.g.data.textContent=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
   return inst;
 }
@@ -244,54 +190,15 @@ function desenharNots(inst){
     s=`<rect x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(hh)}" rx="6" fill="none" stroke="${VERMELHO}" stroke-width="2.2" stroke-dasharray="11 5" opacity=".8" filter="url(#${inst.pf}lapis)"/>`}
   inst.g.sel.innerHTML=s;
 }
-function desenharBoneco(inst){
-  const [sx,sy]=inst.L.to(...E.pos);inst.g.bon.setAttribute('transform',`translate(${R(sx)},${R(sy)}) scale(1.1)`);
-  inst.g.bon.innerHTML=figura(E.fase,E.andando,E.olha);
-  let h='';const n=E.pegadas.length;E.pegadas.forEach((p,i)=>{const [x,y]=inst.L.to(p[0],p[1]);h+=`<circle cx="${R(x)}" cy="${R(y)}" r="1.7" fill="${GRAFITE}" opacity="${(.12+.5*(i+1)/n).toFixed(2)}"/>`});
-  inst.g.peg.innerHTML=h;
-}
-
-/* ---------- movimento ---------- */
 function comodoEm(x,y){const r=PLANTA.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.d);return r?r.id:null}
-function irPara(id){const r=PLANTA.find(p=>p.id===id&&!p.sub);if(!r||!GRADE)return;selecionar(id);
-  const tx=Math.min(r.x+r.w-.4,r.x+r.w/2+Math.min(.9,r.w*.3)),ty=Math.min(r.y+r.d-.4,r.y+r.d/2+Math.min(.9,r.d*.3));
-  const rota=GRADE.caminho(E.pos,[tx,ty]);if(rota&&rota.length){E.rota=rota;E.destino=id}else E.destino=null;iniciar()}
-function irAoPonto(x,y){if(!GRADE)return;const rota=GRADE.caminho(E.pos,[x,y]);if(rota&&rota.length){E.rota=rota;E.destino=null;iniciar()}}
 function selecionar(id){E.sel=id;if(FULL)desenharNots(FULL);if(CARD)desenharNots(CARD);montarPainel()}
-function dirTela(inst,dx,dy){const a=inst.L.from(500,500),b=inst.L.from(500+dx,500+dy);const vx=b[0]-a[0],vy=b[1]-a[1],n=Math.hypot(vx,vy)||1;return[vx/n,vy/n]}
-function passo(dt){
-  const k=E.teclas;let dx=0,dy=0;if(k.w||k.arrowup)dy-=1;if(k.s||k.arrowdown)dy+=1;if(k.a||k.arrowleft)dx-=1;if(k.d||k.arrowright)dx+=1;
-  const vel=2.2;let mv=null;
-  if((dx||dy)&&FULL){E.rota=[];E.destino=null;const [vx,vy]=dirTela(FULL,dx,dy);const nx=E.pos[0]+vx*vel*dt,ny=E.pos[1]+vy*vel*dt;
-    if(GRADE.livre(nx,ny))mv=[nx,ny];else if(GRADE.livre(nx,E.pos[1]))mv=[nx,E.pos[1]];else if(GRADE.livre(E.pos[0],ny))mv=[E.pos[0],ny]}
-  else if(E.rota.length){const [tx,ty]=E.rota[0],ex=tx-E.pos[0],ey=ty-E.pos[1],d=Math.hypot(ex,ey),st=vel*dt;
-    if(d<=st){mv=[tx,ty];E.rota.shift();if(!E.rota.length&&E.destino){const id=E.destino;E.destino=null;selecionar(id);abrirGaveta()}}
-    else mv=[E.pos[0]+ex/d*st,E.pos[1]+ey/d*st]}
-  E.andando=!!mv;
-  if(mv){const inst=FULL||CARD,a=inst.L.to(...E.pos),b=inst.L.to(...mv);if(Math.abs(b[0]-a[0])>.05)E.olha=b[0]>a[0]?1:-1;
-    E.pos=mv;E.fase+=dt*10;const ul=E.pegadas[E.pegadas.length-1];
-    if(!ul||Math.hypot(ul[0]-mv[0],ul[1]-mv[1])>.42){const lado=E.pegadas.length%2?1:-1,dd=ul?[mv[0]-ul[0],mv[1]-ul[1]]:[0,1],n=Math.hypot(...dd)||1;
-      E.pegadas.push([mv[0]-dd[1]/n*.1*lado,mv[1]+dd[0]/n*.1*lado]);if(E.pegadas.length>36)E.pegadas.shift()}
-    const c=comodoEm(...E.pos);if(c!==E.atual){E.atual=c;if(E.cheio&&c&&!E.destino)selecionar(c)}}
-  return E.andando;
-}
-function seguirCamera(dt){
-  if(!FULL||!E.seguir||FULL.z<=1.01)return false;const [sx,sy]=FULL.L.to(...E.pos),f=1-Math.exp(-dt*3.5);
-  // mantém o boneco na parte visível (acima da gaveta no celular)
-  const gav=document.getElementById('mp-full')?.classList.contains('mp-aberto')&&innerWidth<900?FULL.vb.h*.2:0;
-  const ax=sx-FULL.cx,ay=sy+gav-FULL.cy;if(Math.abs(ax)+Math.abs(ay)>.5){FULL.cx+=ax*f;FULL.cy+=ay*f;ajustarVB(FULL);movendo(FULL);return true}return false;
-}
-function precisa(){return E.cheio&&!document.hidden}
-function iniciar(){if(E.rodando||!precisa())return;E.rodando=true;E.ultimo=performance.now();requestAnimationFrame(quadro)}
-function quadro(now){
-  if(!precisa()){E.rodando=false;return}
-  const dt=Math.min(.12,(now-E.ultimo)/1000);E.ultimo=now;
-  const andou=passo(dt),cam=seguirCamera(dt);
-  if(andou||E.estavaAndando){if(FULL)desenharBoneco(FULL);E.estavaAndando=andou}
-  if(!andou&&!cam&&!Object.values(E.teclas).some(Boolean)){E.rodando=false;return}
-  requestAnimationFrame(quadro);
-}
-
+function focar(id){ // no celular aproxima o cômodo e o deixa acima da gaveta; no computador só centraliza se já houver zoom
+  const r=PLANTA.find(p=>p.id===id&&!p.sub);if(!r||!FULL)return;const cel=innerWidth<900;if(!cel&&FULL.z<=1.01)return;
+  if(cel)FULL.z=Math.max(FULL.z,1.7);ajustarVB(FULL);
+  const [sx,sy]=FULL.L.to(r.x+r.w/2,r.y+r.d/2),ph=FULL.el.clientHeight||1;
+  let off=0;if(cel){const vis=Math.max(120,ph-(innerHeight*.58-58));off=(ph/2-vis/2)*FULL.vb.h/ph}
+  FULL.cx=sx;FULL.cy=sy+off;ajustarVB(FULL);movendo(FULL)}
+function iniciar(){}
 /* ---------- gestos e teclado ---------- */
 function ligarGestos(inst){
   const el=inst.el,ptrs=new Map();let ini=null,pinca=null,arrastou=false;
@@ -300,11 +207,12 @@ function ligarGestos(inst){
     if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinca={d:Math.hypot(a.x-b.x,a.y-b.y),z:inst.z};ini=null}});
   el.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinca&&ptrs.size===2){const [a,b]=[...ptrs.values()];zoomEm(inst,pinca.z*Math.hypot(a.x-b.x,a.y-b.y)/pinca.d/inst.z,(a.x+b.x)/2,(a.y+b.y)/2);arrastou=true;return}
-    if(ini){const dx=e.clientX-ini.x,dy=e.clientY-ini.y;if(Math.hypot(dx,dy)>6){arrastou=true;E.seguir=false;botoes()}
+    if(ini){const dx=e.clientX-ini.x,dy=e.clientY-ini.y;if(Math.hypot(dx,dy)>6)arrastou=true;
       if(arrastou&&inst.z>1.001){const r=inst.svg.getBoundingClientRect();inst.cx=ini.cx-dx*inst.vb.w/r.width;inst.cy=ini.cy-dy*inst.vb.h/r.height;ajustarVB(inst);movendo(inst)}}});
   const fim=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
     if(e.type==='pointerup'&&ini&&!arrastou&&!ptrs.size){const not=ini.not;
-      if(not){irPara(not.dataset.c);E.seguir=true;botoes()}else{const [sx,sy]=paraSVG(inst,e.clientX,e.clientY),[x,y]=inst.L.from(sx,sy);if(x>=0&&y>=0&&x<=LW&&y<=LD)irAoPonto(x,y)}}
+      let id=not&&not.dataset.c;if(!id){const [sx,sy]=paraSVG(inst,e.clientX,e.clientY),[x,y]=inst.L.from(sx,sy);id=comodoEm(x,y)}
+      if(id){selecionar(id);abrirGaveta();if(innerWidth<900)focar(id)}else selecionar(null)}
     if(ptrs.size<2)pinca=null;if(!ptrs.size)ini=null};
   el.addEventListener('pointerup',fim);el.addEventListener('pointercancel',fim);
   el.addEventListener('wheel',e=>{e.preventDefault();zoomEm(inst,Math.exp(-e.deltaY*.0016),e.clientX,e.clientY)},{passive:false});
@@ -320,11 +228,7 @@ let tecladoOk=false;
 function ligarTeclado(){if(tecladoOk)return;tecladoOk=true;
   window.addEventListener('keydown',e=>{if(!E.cheio)return;const t=e.target;if(t&&/input|select|textarea/i.test(t.tagName))return;if(document.getElementById('sheet')?.classList.contains('on'))return;
     const k=e.key.toLowerCase();
-    if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){E.teclas[k]=true;if(FULL&&FULL.z>1.01){E.seguir=true;botoes()}e.preventDefault();iniciar()}
-    else if(k==='escape')MapaCasa.fechar();else if(k==='+'||k==='=')FULL&&zoomEm(FULL,1.3);else if(k==='-')FULL&&zoomEm(FULL,1/1.3)});
-  window.addEventListener('keyup',e=>{E.teclas[e.key.toLowerCase()]=false});
-  window.addEventListener('blur',()=>{E.teclas={}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)iniciar()});
+    if(k==='escape')MapaCasa.fechar();else if(k==='+'||k==='=')FULL&&zoomEm(FULL,1.3);else if(k==='-')FULL&&zoomEm(FULL,1/1.3)});
   window.addEventListener('popstate',()=>{if(E.cheio)MapaCasa.fechar(true)});
   window.addEventListener('resize',()=>{clearTimeout(E.rz);E.rz=setTimeout(()=>{if(E.cheio)montarFull();if(CARD){ajustarVB(CARD)}},150)});
 }
@@ -338,26 +242,24 @@ function overlay(){
       <div class="mp-tit"><b>Planta da casa</b><span class="mp-dica"></span></div>
       <div class="mp-seg"><button data-m="tarefas">Tarefas</button><button data-m="projetos">Projetos</button></div></div>
     <div class="mp-ctl"><button class="mp-ic" data-a="mais" aria-label="Aproximar">+</button><button class="mp-ic" data-a="menos" aria-label="Afastar">−</button>
-      <button class="mp-ic" data-a="seguir" aria-label="Seguir o personagem"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5.5" r="2.6"/><path d="M7 4.5h10M12 9v6M9 21l3-6 3 6M8.5 12.5l3.5-2 3.5 2"/></svg></button>
       <button class="mp-ic" data-a="tudo" aria-label="Ver a folha inteira"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     <aside class="mp-painel"><button class="mp-alca"></button><div class="mp-pc"></div></aside>`;
   document.body.appendChild(o);
   o.querySelectorAll('.mp-seg button').forEach(b=>b.addEventListener('click',()=>{MAPA_MODO=b.dataset.m;render()}));
   o.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
     if(a==='voltar')MapaCasa.fechar();if(a==='mais')zoomEm(FULL,1.4);if(a==='menos')zoomEm(FULL,1/1.4);
-    if(a==='tudo'){FULL.z=1;E.seguir=false;ajustarVB(FULL);movendo(FULL);botoes()}
-    if(a==='seguir'){E.seguir=!E.seguir;if(E.seguir&&FULL.z<1.6){FULL.z=2.2}if(E.seguir){const [sx,sy]=FULL.L.to(...E.pos);FULL.cx=sx;FULL.cy=sy;ajustarVB(FULL);movendo(FULL)}botoes();iniciar()}});
+    if(a==='tudo'){FULL.z=1;ajustarVB(FULL);movendo(FULL)}});
   o.querySelector('.mp-alca').addEventListener('click',()=>o.classList.toggle('mp-aberto'));
-  o.querySelector('.mp-dica').textContent=matchMedia('(pointer:coarse)').matches?'toque no chão para andar · pinça para zoom':'WASD ou setas para andar · clique para ir · role para zoom · arraste para mover';
+  o.querySelector('.mp-dica').textContent=matchMedia('(pointer:coarse)').matches?'toque num cômodo para ver as tarefas · pinça para zoom':'clique num cômodo para ver as tarefas · role para zoom · arraste para mover';
   return o;
 }
 function abrirGaveta(){const o=document.getElementById('mp-full');if(o&&innerWidth<900)o.classList.add('mp-aberto')}
-function botoes(){const o=document.getElementById('mp-full');if(!o)return;o.querySelector('[data-a="seguir"]').classList.toggle('on',!!E.seguir);
+function botoes(){const o=document.getElementById('mp-full');if(!o)return;
   o.querySelectorAll('.mp-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===MAPA_MODO))}
 function montarFull(){
   const o=overlay(),palco=o.querySelector('.mp-palco'),orient=innerWidth<700&&innerHeight>innerWidth?'r':'p';
   if(!FULL||FULL.L.orient!==orient){const z=FULL?FULL.z:1;FULL=instancia(palco,orient,'f');FULL.z=z;ligarGestos(FULL)}
-  ajustarVB(FULL);desenharNots(FULL);desenharBoneco(FULL);botoes();montarPainel();
+  ajustarVB(FULL);desenharNots(FULL);botoes();montarPainel();
 }
 function montarPainel(){
   const o=document.getElementById('mp-full');if(!o||!E.cheio)return;const pc=o.querySelector('.mp-pc'),sc=pc.scrollTop,id=E.sel;
@@ -387,20 +289,20 @@ function montarPainel(){
 /* ---------- API usada pelo app ---------- */
 window.MapaCasa={
   atualizar(){
-    if(!GRADE)criarGrade();ligarTeclado();
+    ligarTeclado();
     const card=document.getElementById('mpcard');
-    if(card){if(!CARD||CARD.el!==card||!card.firstChild){CARD=instancia(card,'p','c');card.onclick=e=>{const n=e.target.closest('.mp-not');MapaCasa.abrir(n?n.dataset.c:null)}}
-      requestAnimationFrame(()=>{if(CARD){ajustarVB(CARD);desenharNots(CARD);desenharBoneco(CARD)}})}
-    if(E.cheio&&FULL){desenharNots(FULL);desenharBoneco(FULL);botoes();montarPainel()}
+    if(card){if(!CARD||CARD.el!==card||!card.firstChild){CARD=instancia(card,'p','c');card.onclick=e=>{const n=e.target.closest('.mp-not,.mp-hit');const id=n&&n.dataset.c;MapaCasa.abrir(id&&!PLANTA.find(p=>p.id===id&&p.sub)?id:(id||null))}}
+      requestAnimationFrame(()=>{if(CARD){ajustarVB(CARD);desenharNots(CARD)}})}
+    if(E.cheio&&FULL){desenharNots(FULL);botoes();montarPainel()}
   },
-  abrir(id){if(!GRADE)criarGrade();ligarTeclado();const o=overlay();E.cheio=true;o.classList.add('on');document.body.classList.add('mp-trava');
+  abrir(id){ligarTeclado();const o=overlay();E.cheio=true;o.classList.add('on');document.body.classList.add('mp-trava');
     if(!history.state||!history.state.mapa)history.pushState({mapa:1},'');
-    requestAnimationFrame(()=>{montarFull();if(id){FULL.z=Math.max(FULL.z,1.8);const [sx,sy]=FULL.L.to(...E.pos);FULL.cx=sx;FULL.cy=sy;ajustarVB(FULL);E.seguir=true;irPara(id);botoes()}else{E.sel=null;montarPainel()}iniciar()})},
-  fechar(doHistorico){if(!E.cheio)return;E.cheio=false;E.teclas={};E.rota=[];E.destino=null;E.sel=null;
+    requestAnimationFrame(()=>{montarFull();selecionar(id||null);if(id){abrirGaveta();focar(id)}})},
+  fechar(doHistorico){if(!E.cheio)return;E.cheio=false;E.sel=null;
     const o=document.getElementById('mp-full');o.classList.remove('on','mp-aberto');document.body.classList.remove('mp-trava');
     if(!doHistorico&&history.state&&history.state.mapa)history.back();MapaCasa.atualizar()},
-  ir(id){const o=document.getElementById('mp-full');if(o)o.classList.remove('mp-aberto');if(FULL&&FULL.z<1.6){FULL.z=2;}E.seguir=true;botoes();irPara(id)},
+  ir(id){selecionar(id);focar(id);abrirGaveta()},
   selecionar(id){selecionar(id)},
-  _estado(){return{pos:E.pos,rota:E.rota.length,sel:E.sel,z:FULL&&FULL.z,orient:FULL&&FULL.L.orient}},
+  _estado(){return{sel:E.sel,z:FULL&&FULL.z,orient:FULL&&FULL.L.orient}},
 };
 })();
