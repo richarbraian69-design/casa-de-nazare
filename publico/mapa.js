@@ -19,7 +19,7 @@ const MOVEIS=[
   ['armario',11.1,6.6,1.8,.5],
   ['berco',6.4,10.65,1.4,.75],['cadeira',4.55,10.95],
   ['pia',4.2,13.6,.55,.45],['vaso',5.4,13.55],['box',6.9,13.6,1.05,1.0],
-  ['cama',4.15,15.9,1.0,2.0],['armario',6,15.6,1.2,.5],['ret',4.35,18.0,.6,.4],
+  ['berco',4.2,15.65,1.4,.75],['armario',6,15.6,1.2,.5],['ret',4.35,18.0,.6,.4],
   ['vaso',9.95,10.6],['pia',10.55,10.6,.55,.4],['box',12,10.6,.9,1.4],
   ['armario',9.55,13.15,.6,3.0],['cama',10.6,14.7,1.9,2.1],
   ['tapete',6.2,20.3,3.6,2.6],['sofa',11.95,20.4,.95,3.4,'e'],['sofa',10.7,23.85,.9,.9,'s'],['oratorio',4.15,19.3,1.3,.55],['berco',7.4,18.65,1.4,.75],
@@ -27,9 +27,9 @@ const MOVEIS=[
 ];
 const ARVORES=[[1.8,15.5,.9],[13.8,26,1.1],[6,26.1,.8],[11.2,26.3,.5]];
 const JANELAS=[[5.5,25],[10.5,25],[7,6.5],[2,0],[12.5,0]];
-const NOMES={'Salão dos fundos':'SALÃO','Banheiro dos fundos':'W.C.','Escritório':'ESCRITÓRIO','Pátio e laterais':'PÁTIO','Cozinha':'COZINHA','Despensa':'DESP.','Quarto do bebê':'Q. BEBÊ','Banheiro social':'BANHO','Quarto das crianças':'Q. CRIANÇAS','Corredor interno':'','Banheiro da suíte':'SUÍTE','Quarto do casal':'Q. CASAL','Sala':'SALA DE ESTAR','Garagem e entrada':'GARAGEM','Frente e calçada':'JARDIM'};
-const AQUARELA={'Cozinha':'#D2A44E','Sala':'#C38763','Quarto do casal':'#C9A3A0','Quarto das crianças':'#A8B38D','Quarto do bebê':'#B8C3C9','Banheiro social':'#A0B2B4','Banheiro da suíte':'#A0B2B4','Banheiro dos fundos':'#A0B2B4','Escritório':'#B79A7A','Despensa':'#BFA982','Corredor interno':'#C9A27E','Salão dos fundos':'#D7C08E','Pátio e laterais':'#D49A80','Garagem e entrada':'#B9AE98','Frente e calçada':'#9FAA70'};
-const PADRAO={'Cozinha':'ladrilho','Pátio e laterais':'lajota','Quarto do casal':'taco','Quarto das crianças':'taco','Quarto do bebê':'taco','Frente e calçada':'grama','Sala':'taco','Garagem e entrada':'pedra'};
+const NOMES={'Salão dos fundos':'SALÃO','Banheiro dos fundos':'W.C.','Escritório':'ESCRITÓRIO','Pátio e laterais':'PÁTIO','Cozinha':'COZINHA','Despensa':'DESP.','Quarto do Francisco':'FRANCISCO','Banheiro social':'BANHO','Quarto da Ester':'ESTER','Corredor interno':'','Banheiro da suíte':'SUÍTE','Quarto do casal':'Q. CASAL','Sala':'SALA DE ESTAR','Garagem e entrada':'GARAGEM','Frente e calçada':'JARDIM'};
+const AQUARELA={'Cozinha':'#D2A44E','Sala':'#C38763','Quarto do casal':'#C9A3A0','Quarto da Ester':'#A8B38D','Quarto do Francisco':'#B8C3C9','Banheiro social':'#A0B2B4','Banheiro da suíte':'#A0B2B4','Banheiro dos fundos':'#A0B2B4','Escritório':'#B79A7A','Despensa':'#BFA982','Corredor interno':'#C9A27E','Salão dos fundos':'#D7C08E','Pátio e laterais':'#D49A80','Garagem e entrada':'#B9AE98','Frente e calçada':'#9FAA70'};
+const PADRAO={'Cozinha':'ladrilho','Pátio e laterais':'lajota','Quarto do casal':'taco','Quarto da Ester':'taco','Quarto do Francisco':'taco','Frente e calçada':'grama','Sala':'taco','Garagem e entrada':'pedra'};
 
 /* ---------- geometria ---------- */
 function edificios(){const b={};PLANTA.filter(r=>r.b).forEach(r=>{const e=b[r.b]=b[r.b]||{x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
@@ -125,7 +125,7 @@ function construir(L,pf){
   h+=`<g stroke="${TINTA}" stroke-width="1">`+ln(0,27.25,LW,27.25);for(let x=.1;x<LW;x+=1.5){const c=P(x,27.25);h+=`<rect x="${R(c[0]-2)}" y="${R(c[1]-2)}" width="4" height="4" fill="${TINTA}"/>`}h+='</g>';
   // nomes e áreas
   PLANTA.filter(r=>!r.sub&&NOMES[r.id]).forEach(r=>{const q=rs(r.x,r.y,r.w,r.d),cx=q.x+q.w/2,cy=q.y+q.h/2+4,peq=r.w*r.d<=12;
-    h+=`<text class="mp-nome" x="${R(cx)}" y="${R(cy)}" ${peq?'font-size="13"':''}>${NOMES[r.id]}</text>`;
+    h+=`<text class="mp-nome" x="${R(cx)}" y="${R(cy)}" ${peq?'font-size="12"':''}>${NOMES[r.id]}</text>`;
     if(r.b&&r.w*r.d>12)h+=`<text class="mp-area" x="${R(cx)}" y="${R(cy+15)}">${(r.w*r.d).toFixed(2).replace('.',',')} m²</text>`});
   // cotas
   const c0=P(0,0),c1=P(LW,LD),xa=Math.min(c0[0],c1[0]),xb=Math.max(c0[0],c1[0]),ya=Math.min(c0[1],c1[1]),yb=Math.max(c0[1],c1[1]);

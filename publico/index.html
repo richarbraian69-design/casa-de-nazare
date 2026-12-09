@@ -257,8 +257,8 @@ const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const DIAS_L=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const AREAS=['Cozinha','Sala','Quartos','Banheiros','Roupas','Lavanderia e salão','Despensa','Escritório','Pátio e frente','Geral'];
-const COMODOS=['Frente e calçada','Garagem e entrada','Sala','Corredor interno','Quarto das crianças','Quarto do bebê','Banheiro da suíte','Banheiro social','Cozinha','Despensa','Pátio e laterais','Salão dos fundos','Banheiro dos fundos','Escritório'];
-const MODELO=2;
+const COMODOS=['Salão dos fundos','Escritório','Pátio e laterais','Banheiro dos fundos','Cozinha','Despensa','Quarto do casal','Quarto da Ester','Corredor interno','Quarto do Francisco','Sala','Frente e calçada','Garagem e entrada','Banheiro da suíte','Banheiro social'];
+const MODELO=2, PROJ_VER=2; // PROJ_VER: versão da lista de projetos
 function tarefasModelo(){
   const L=[
     // [nome, intervalo em dias, área]
@@ -325,65 +325,77 @@ function tarefasModelo(){
 function projetosModelo(){
   const L=[
     // [nome, cômodo, prioridade de segurança]
-    ['Fechar ou trocar a tampa do quadro de luz','Corredor interno',1],
-    ['Tirar o micro-ondas de cima do freezer e prender os fios','Salão dos fundos',1],
-    ['Guardar anilhas e banco de supino longe das crianças','Salão dos fundos',1],
-    ['Conferir e consertar a tela do painel do berço','Quarto do bebê',1],
-    ['Prender ou tirar a haste do móbile do berço','Quarto do bebê',1],
-    ['Colocar lustre ou plafon (bocal está exposto)','Quarto do bebê',1],
-    ['Recolocar a peça de metal solta da janela','Sala',1],
-    ['Guardar alvejante e produtos químicos no alto','Despensa',1],
-    ['Instalar suporte para enrolar a mangueira','Pátio e laterais',1],
-    ['Tirar o banco velho de madeira com limo','Pátio e laterais',1],
-    ['Tirar o mato entre os blocos da calçada e do corredor da garagem','Frente e calçada'],
-    ['Tapar os buracos do gramado','Frente e calçada'],
-    ['Replantar grama nas partes de terra perto da garagem','Frente e calçada'],
-    ['Recolher galhos e restos do gramado','Frente e calçada'],
-    ['Lixar e pintar a caixa do medidor de luz','Frente e calçada'],
-    ['Retocar a pintura da mureta da garagem','Frente e calçada'],
-    ['Repor a tábua que falta no forro do beiral da frente','Frente e calçada'],
-    ['Lavar o limo das telhas do beiral da frente','Frente e calçada'],
-    ['Resolver a lixeira da frente (transbordando)','Frente e calçada'],
-    ['Esfregar o piso de pedra da garagem','Garagem e entrada'],
-    ['Lavar a parte de baixo do beiral e a viga de madeira','Garagem e entrada'],
-    ['Raspar marcas de fita e retocar a pintura da porta de vidro amarelo','Garagem e entrada'],
-    ['Restaurar o verniz da porta de entrada (lado de dentro)','Garagem e entrada'],
-    ['Limpar as marcas na parede acima da janela','Sala'],
-    ['Esfregar o rejunte do piso','Sala'],
-    ['Organizar as prateleiras de baixo do oratório','Sala'],
-    ['Definir lugar fixo para o carrinho e a bola','Sala'],
-    ['Limpar o pé da porta e o rodapé','Sala'],
-    ['Lixar, massear e pintar a parede','Corredor interno'],
-    ['Montar caixas de brinquedos por tipo','Quarto das crianças'],
-    ['Tirar roupas e coisas de cima da cama e da cômoda','Quarto das crianças'],
-    ['Tratar a rachadura da parede ao lado do berço','Quarto do bebê'],
-    ['Limpar as marcas da parede','Quarto do bebê'],
-    ['Prender o berço direito','Quarto do bebê'],
-    ['Comprar lixeira com tampa','Banheiro da suíte'],
-    ['Tirar as manchas do vidro do box','Banheiro social'],
-    ['Clarear o rejunte dos azulejos','Banheiro social'],
-    ['Trocar a lixeira por uma com tampa','Banheiro social'],
-    ['Esvaziar a mesa (compras e roupas)','Cozinha'],
-    ['Tirar as roupas das cadeiras','Cozinha'],
-    ['Recolher sacolas plásticas e brinquedos do chão','Cozinha'],
-    ['Liberar o topo da geladeira','Cozinha'],
-    ['Primeira limpeza pesada dos azulejos atrás do fogão e da pia','Cozinha'],
-    ['Esvaziar tudo e separar: fica, doação, lixo, conserto','Despensa'],
-    ['Pendurar vassouras e rodos na parede','Despensa'],
-    ['Esvaziar o puxadinho de entulho','Pátio e laterais'],
-    ['Retirar ou reaproveitar o suporte de ferro enferrujado','Pátio e laterais'],
-    ['Tratar a rachadura da parede lateral','Pátio e laterais'],
-    ['Guardar grama sintética, tapetes de EVA, cadeirinhas e cadeira de praia','Pátio e laterais'],
-    ['Capinar e replantar os canteiros de tijolo','Pátio e laterais'],
-    ['Esfregar o limo do piso e do muro do corredor dos fundos','Pátio e laterais'],
-    ['Definir canto fixo para o varal e o cesto de roupa','Salão dos fundos'],
-    ['Esvaziar a churrasqueira (está guardando panelas)','Salão dos fundos'],
-    ['Juntar os equipamentos de treino num canto','Salão dos fundos'],
-    ['Tratar a mancha de umidade da parede','Salão dos fundos'],
-    ['Consertar a base apodrecida do batente da porta','Banheiro dos fundos'],
-    ['Fixar a soleira de madeira solta','Banheiro dos fundos'],
-    ['Esvaziar o sofá (livros, cadeirinha, cabos)','Escritório'],
-    ['Pendurar o quadro de tapeçaria e a cruz','Escritório'],
+    // Atrás · pintura
+    ['Pintar a parede de azul','Salão dos fundos'],
+    ['Pintar o resto das paredes de branco','Salão dos fundos'],
+    ['Pintar a mesa de imbuia','Salão dos fundos'],
+    ['Pintar os armários de imbuia','Salão dos fundos'],
+    ['Passar verniz imbuia nos sofás','Salão dos fundos'],
+    ['Pintar a mesa de centro de imbuia','Salão dos fundos'],
+    // Escritório
+    ['Pintar o escritório de branco','Escritório'],
+    ['Colocar boiserie','Escritório'],
+    ['Pendurar os quadros','Escritório'],
+    ['Colocar prateleiras','Escritório'],
+    ['Tirar o móvel preto e colocar na despensa','Escritório'],
+    ['Tirar a mesa grande: colocar a parte de baixo fora e guardar o tampo','Escritório'],
+    ['Colocar o quadro de São José em cima da poltrona','Escritório'],
+    ['Bandeira do Vaticano com prateleira embaixo (oratório)','Escritório'],
+    ['Colocar tapete','Escritório'],
+    ['Bandeira do Brasil em cima dos equipamentos','Escritório'],
+    // Outras coisas atrás
+    ['Horta: perguntar à Aneli se podemos fazer mureta','Pátio e laterais'],
+    ['Flores no meio, horta no outro','Pátio e laterais'],
+    ['Tirar as madeiras','Pátio e laterais'],
+    ['Arrumar a caixa de gordura','Pátio e laterais'],
+    ['Tirar o banco e colocar para dentro','Pátio e laterais'],
+    ['Pintar e deixar bonitinho','Pátio e laterais'],
+    ['Arrumar o varal certinho','Pátio e laterais'],
+    ['Instalar piscininha para as crianças e montar um espaço de brinquedos','Pátio e laterais'],
+    ['Lixo grande para trás','Pátio e laterais'],
+    ['Tentar liberar o banheiro','Banheiro dos fundos'],
+    // Cozinha
+    ['Botar uma torneira boa','Cozinha'],
+    ['Deixar os armários limpos e organizados','Cozinha'],
+    ['Colocar um móvel embaixo da tomada para acomodar os eletros','Cozinha'],
+    // Despensa
+    ['Organizar dentro do armário','Despensa'],
+    ['Passar Kotrine','Despensa'],
+    ['Colocar o móvel preto e organizar roupas sujas e materiais de limpeza','Despensa'],
+    // Quarto do casal
+    ['Trocar a cama','Quarto do casal'],
+    ['Pendurar o espelho em cima da penteadeira','Quarto do casal'],
+    // Quarto da Ester
+    ['Reformar o berço','Quarto da Ester'],
+    ['Tapete rosa','Quarto da Ester'],
+    ['Decorar a parede cereja','Quarto da Ester'],
+    ['Colocar prateleiras e quadros','Quarto da Ester'],
+    // Corredor
+    ['Reformar a parede grande e decorar','Corredor interno'],
+    ['Colocar um tapete','Corredor interno'],
+    // Quarto do Francisco
+    ['Reformar o berço','Quarto do Francisco'],
+    ['Colocar algum móvel embaixo da janela','Quarto do Francisco'],
+    ['Organizar o roupeiro','Quarto do Francisco'],
+    ['Tapete','Quarto do Francisco'],
+    ['Rachaduras (?)','Quarto do Francisco'],
+    // Sala
+    ['Pintar a porta grande por dentro e por fora','Sala'],
+    ['Pintar a porta interna da mesma cor','Sala'],
+    ['Pintar a parede de vermelho','Sala'],
+    ['Instalar duas prateleiras na parede vermelha','Sala'],
+    ['Arrumar o sofá vermelho e passar cera','Sala'],
+    ['Limpar e pintar as paredes claras','Sala'],
+    ['Trocar os disjuntores','Sala',1],
+    ['Reformar o oratório','Sala'],
+    // Quintal e frente
+    ['Tapar os buracos','Frente e calçada'],
+    ['Pintar (tem tinta laranja em casa)','Frente e calçada'],
+    ['Trocar as telas do portão e das divisas com os vizinhos','Frente e calçada'],
+    ['Trocar ou pintar o negócio do lixo','Frente e calçada'],
+    ['Limpar o musgo dos vasos pendurados na parede','Frente e calçada'],
+    ['Plantar algo?','Frente e calçada'],
+    ['Reformar a capela e colocar na frente','Frente e calçada'],
   ];
   return L.map(([nome,comodo,pr])=>({id:uid(),nome,comodo,prioridade:!!pr,feito:null,semana:null,dia:null}));
 }
@@ -405,7 +417,7 @@ function seed(){
     pessoas:['Isabel','Richar','Ester','Francisco'],
     tarefas:tarefasModelo(),
     projetos:projetosModelo(),
-    modelo:MODELO,
+    modelo:MODELO, projVer:PROJ_VER,
     criancas:'Ester e Francisco',
     rotina:[
       r('07:00','Acordar (entre 7h e 8h), tirar o pijama e oração','Ester e Francisco'),
@@ -436,6 +448,11 @@ function load(){
         save(s);
       }
       if(!s.projetos)s.projetos=[];
+      if((s.projVer||1)<PROJ_VER){ // nova lista de projetos da casa; tarefas de rotina ficam como estão
+        s.projetos=projetosModelo(); s.projVer=PROJ_VER;
+        (s.tarefas||[]).forEach(t=>{if(t.comodo==='Quarto do bebê')t.comodo='Quarto do Francisco';if(t.comodo==='Quarto das crianças')t.comodo='Quarto da Ester'});
+        save(s);
+      }
       return s}
   }catch(e){}
   const s=seed();save(s);return s}
@@ -693,9 +710,9 @@ const PLANTA=[
   {id:'Pátio e laterais',x:13,y:6.5,w:2,d:18.5,piso:'tij',sub:1},
   {id:'Cozinha',x:4,y:6.5,w:7,d:4,piso:'esc',b:'casa'},
   {id:'Despensa',x:11,y:6.5,w:2,d:4,piso:'esc',b:'casa'},
-  {id:'Quarto do bebê',x:4,y:10.5,w:4,d:3,piso:'cla',b:'casa'},
+  {id:'Quarto do Francisco',x:4,y:10.5,w:4,d:3,piso:'cla',b:'casa'},
   {id:'Banheiro social',x:4,y:13.5,w:4,d:2,piso:'esc',b:'casa'},
-  {id:'Quarto das crianças',x:4,y:15.5,w:4,d:3,piso:'cla',b:'casa'},
+  {id:'Quarto da Ester',x:4,y:15.5,w:4,d:3,piso:'cla',b:'casa'},
   {id:'Corredor interno',x:8,y:10.5,w:1.5,d:8,piso:'esc',b:'casa'},
   {id:'Banheiro da suíte',x:9.5,y:10.5,w:3.5,d:2.5,piso:'cla',b:'casa'},
   {id:'Quarto do casal',x:9.5,y:13,w:3.5,d:5.5,piso:'cla',b:'casa'},
@@ -703,19 +720,19 @@ const PLANTA=[
   {id:'Garagem e entrada',x:0,y:18,w:4,d:7,piso:'ped'},
   {id:'Frente e calçada',x:0,y:25,w:15,d:3,piso:'gra'},
 ];
-const CURTO={'Salão dos fundos':'Salão','Banheiro dos fundos':'WC','Escritório':'Escritório','Pátio e laterais':'Pátio','Cozinha':'Cozinha','Despensa':'Desp.','Quarto do bebê':'Bebê','Banheiro social':'Banho','Quarto das crianças':'Crianças','Corredor interno':'','Banheiro da suíte':'Suíte','Quarto do casal':'Casal','Sala':'Sala','Garagem e entrada':'Garagem','Frente e calçada':'Frente'};
+const CURTO={'Salão dos fundos':'Salão','Banheiro dos fundos':'WC','Escritório':'Escritório','Pátio e laterais':'Pátio','Cozinha':'Cozinha','Despensa':'Desp.','Quarto do Francisco':'Francisco','Banheiro social':'Banho','Quarto da Ester':'Ester','Corredor interno':'','Banheiro da suíte':'Suíte','Quarto do casal':'Casal','Sala':'Sala','Garagem e entrada':'Garagem','Frente e calçada':'Frente'};
 const PORTAS=[[8,2.5,'y'],[10,2.5,'y'],[8,12,'y'],[8,14.5,'y'],[8,17,'y'],[9.5,17.5,'y'],[11,8.5,'y'],[8.75,18.5,'x'],[8.75,10.5,'x'],[11.5,13,'x'],[9,25,'x'],[13,21,'y'],[4,21,'y'],[3,4,'x'],[12,6.5,'x'],[12.5,4,'x']];
-const AREA_COMODOS={'Cozinha':['Cozinha'],'Sala':['Sala'],'Quartos':['Quarto das crianças','Quarto do bebê','Quarto do casal'],'Banheiros':['Banheiro social','Banheiro da suíte','Banheiro dos fundos'],'Roupas':['Salão dos fundos'],'Lavanderia e salão':['Salão dos fundos'],'Despensa':['Despensa'],'Escritório':['Escritório'],'Pátio e frente':['Frente e calçada','Pátio e laterais'],'Geral':[]};
+const AREA_COMODOS={'Cozinha':['Cozinha'],'Sala':['Sala'],'Quartos':['Quarto da Ester','Quarto do Francisco','Quarto do casal'],'Banheiros':['Banheiro social','Banheiro da suíte','Banheiro dos fundos'],'Roupas':['Salão dos fundos'],'Lavanderia e salão':['Salão dos fundos'],'Despensa':['Despensa'],'Escritório':['Escritório'],'Pátio e frente':['Frente e calçada','Pátio e laterais'],'Geral':[]};
 const REGRAS=[
   [/banheiro social/,['Banheiro social']],[/suíte/,['Banheiro da suíte']],[/banheiro dos fundos/,['Banheiro dos fundos']],
-  [/quarto das crianças|brinquedos para doação/,['Quarto das crianças']],[/oratório/,['Sala']],
-  [/recolher os brinquedos/,['Quarto das crianças','Sala','Cozinha']],
+  [/quarto das crianças|brinquedos para doação/,['Quarto da Ester','Quarto do Francisco']],[/oratório/,['Sala']],
+  [/recolher os brinquedos/,['Quarto da Ester','Quarto do Francisco','Sala','Cozinha']],
   [/pátio e a garagem/,['Garagem e entrada','Pátio e laterais']],[/calçada/,['Frente e calçada','Pátio e laterais']],
   [/grama|beiral|telhado|fachada|calhas/,['Frente e calçada']],[/corredor dos fundos|piso externo/,['Pátio e laterais']],
   [/churrasqueira|freezer|máquina|estender|roupa da semana/,['Salão dos fundos']],
-  [/roupa de cama|colchões/,['Quarto das crianças','Quarto do bebê','Quarto do casal']],
+  [/roupa de cama|colchões/,['Quarto da Ester','Quarto do Francisco','Quarto do casal']],
   [/toalhas/,['Banheiro social','Banheiro da suíte']],
-  [/varrer a sala e os quartos/,['Sala','Quarto das crianças','Quarto do bebê','Quarto do casal']],
+  [/varrer a sala e os quartos/,['Sala','Quarto da Ester','Quarto do Francisco','Quarto do casal']],
 ];
 const COMODOS_MAPA=[...new Set(PLANTA.map(r=>r.id))];
 function comodosDaTarefa(t){

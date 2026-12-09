@@ -1,5 +1,5 @@
 /* Casa de Nazaré: abre mesmo sem internet. Página sempre tenta a versão nova primeiro. */
-const CACHE = 'casa-v7';
+const CACHE = 'casa-v8';
 const ARQUIVOS = ['/', '/index.html', '/mapa.js', '/fonts/fell.woff2', '/fonts/fell-italic.woff2', '/fonts/caveat.woff2', '/fonts/elite.woff2', '/manifest.webmanifest', '/icones/icone-192.png', '/icones/icone-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
